@@ -21,11 +21,18 @@ class RemoteBackgroundPreferences extends AsyncNotifier<RemoteBackgroundOptions>
   static const _audioKey = 'remote_background_audio';
   static const _locationKey = 'remote_background_location';
 
-  static RemoteBackgroundOptions _read(SharedPreferences prefs) =>
-      (audio: prefs.getBool(_audioKey) ?? false, location: prefs.getBool(_locationKey) ?? false);
+  // HarmonyOS keeps a remote link alive with a silent audio task, so there the
+  // protection is on until the switch explicitly turns it off.
+  bool _audioDefault = false;
+
+  static RemoteBackgroundOptions _read(SharedPreferences prefs, {required bool audioDefault}) =>
+      (audio: prefs.getBool(_audioKey) ?? audioDefault, location: prefs.getBool(_locationKey) ?? false);
 
   @override
-  Future<RemoteBackgroundOptions> build() async => _read(await SharedPreferences.getInstance());
+  Future<RemoteBackgroundOptions> build() async {
+    _audioDefault = ref.watch(operatingSystemProvider) == 'ohos';
+    return _read(await SharedPreferences.getInstance(), audioDefault: _audioDefault);
+  }
 
   Future<void> setAudio(bool enabled) => _set(_audioKey, enabled);
   Future<void> setLocation(bool enabled) => _set(_locationKey, enabled);
@@ -33,7 +40,7 @@ class RemoteBackgroundPreferences extends AsyncNotifier<RemoteBackgroundOptions>
   Future<void> _set(String key, bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
     if (!await prefs.setBool(key, enabled)) throw StateError('remote_background_preference_write_failed');
-    if (ref.mounted) state = AsyncData(_read(prefs));
+    if (ref.mounted) state = AsyncData(_read(prefs, audioDefault: _audioDefault));
   }
 }
 

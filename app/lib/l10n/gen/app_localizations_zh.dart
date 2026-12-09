@@ -2022,7 +2022,7 @@ class L10nZh extends L10n {
   String get remoteBackgroundProtectionTitle => '远程连接保活';
 
   @override
-  String get remoteBackgroundAudioHint => '切后台时播静音保活，略增耗电；系统仍可能暂停连接。';
+  String get remoteBackgroundAudioHint => '鸿蒙默认开启；切后台时播静音保活，略增耗电；系统仍可能暂停连接。';
 
   @override
   String get remoteBackgroundLocationHint => '仅用粗略定位保活，需后台授权，略增耗电；不存也不发坐标。';

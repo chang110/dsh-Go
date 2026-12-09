@@ -31,7 +31,7 @@ After reproducing the issue, tap **Export recent keyboard geometry** under **Thi
 `Settings › Background running` · [Open](dshgo://open/background)
 
 - Local long-running task protection (off by default): the system may suspend the app soon after it leaves the screen. When on, the app requests continuous execution only while a local task runs and this build has system eligibility, reporting the real status; missing permissions, restricted signing eligibility or unsupported modes show the next step (notification settings cannot grant restricted signing eligibility). The system can still refuse or revoke it; local protection uses neither silent audio nor location.
-- Remote silent audio protection (off by default): applies only to remote connections without starting the local engine; requests a background audio task (may increase battery use and can be revoked by the system). HarmonyOS does not request location for remote keep-alive.
+- Remote silent audio protection (on by default, can be turned off): applies only to remote connections without starting the local engine; requests a background audio task (may increase battery use and can be revoked by the system). HarmonyOS does not request location for remote keep-alive.
 - Reliable runs and alerts: keep long tasks on screen or run them on a remote host; HarmonyOS has no battery-optimization or lock-in-Recents settings. Notifications and on-device automations only fire while the app is running; alerts also require enabling them under **Notifications** and in system settings.
 
 ## The engine keeps failing to start

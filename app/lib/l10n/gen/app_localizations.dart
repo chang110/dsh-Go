@@ -3863,7 +3863,7 @@ abstract class L10n {
   /// No description provided for @remoteBackgroundAudioHint.
   ///
   /// In zh, this message translates to:
-  /// **'切后台时播静音保活，略增耗电；系统仍可能暂停连接。'**
+  /// **'鸿蒙默认开启；切后台时播静音保活，略增耗电；系统仍可能暂停连接。'**
   String get remoteBackgroundAudioHint;
 
   /// No description provided for @remoteBackgroundLocationHint.

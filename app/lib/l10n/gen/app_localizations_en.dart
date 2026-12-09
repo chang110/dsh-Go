@@ -2131,7 +2131,7 @@ class L10nEn extends L10n {
 
   @override
   String get remoteBackgroundAudioHint =>
-      'Plays silent audio in the background (may use more battery). The system may still pause the connection.';
+      'On by default on HarmonyOS. Plays silent audio in the background (may use more battery). The system may still pause the connection.';
 
   @override
   String get remoteBackgroundLocationHint =>

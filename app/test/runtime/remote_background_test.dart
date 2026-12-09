@@ -39,6 +39,28 @@ void main() {
     expect(container.read(remoteBackgroundOptionsProvider).value, (audio: false, location: true));
   });
 
+  test('harmonyos keeps remote audio protection on by default', () async {
+    SharedPreferences.setMockInitialValues({});
+    final calls = <String>[];
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(_channel, (call) async {
+      calls.add('${call.method}:${call.arguments}');
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(_channel, null));
+    final container = ProviderContainer(overrides: [operatingSystemProvider.overrideWithValue('ohos')]);
+    addTearDown(container.dispose);
+    container.listen(remoteBackgroundProvider, (_, _) {});
+    final options = await container.read(remoteBackgroundOptionsProvider.future);
+    expect(options, (audio: true, location: false));
+    await container.pump();
+    expect(calls, ['setRemoteAudio:true']);
+
+    await container.read(remoteBackgroundOptionsProvider.notifier).setAudio(false);
+    await container.pump();
+    expect(calls, ['setRemoteAudio:true', 'setRemoteAudio:false']);
+  });
+
   test('arms only after the remote link connects, keeps recovery armed, then releases', () async {
     SharedPreferences.setMockInitialValues({ActiveHostController.prefsKey: _host.encode()});
     final signals = <bool>[];
