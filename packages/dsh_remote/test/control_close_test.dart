@@ -29,4 +29,13 @@ void main() {
       expect(classifyControlClose(code, '').retryable, isTrue);
     }
   });
+
+  test('a 1002 control close keeps retrying whatever reason it carries', () {
+    for (final reason in ['', 'CONNECTION_FAILED', 'architecture mismatch']) {
+      final close = classifyControlClose(1002, reason);
+      expect(close.retryable, isTrue);
+      expect(close.heartbeatTimeout, isFalse);
+      expect(close.serverShutdown, isFalse);
+    }
+  });
 }

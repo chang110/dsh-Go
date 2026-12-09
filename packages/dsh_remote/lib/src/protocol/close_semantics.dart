@@ -23,10 +23,17 @@ ControlCloseClassification classifyControlClose(int? code, String? reason) {
   final shutdown = const [4009, 4001, 1013].contains(code) && normalized == 'server shutdown';
   final heartbeat =
       (code == 4009 && normalized == 'heartbeat timeout') || (code == 4001 && normalized == 'CONNECTION_FAILED');
+  // dart:io reports a control channel that died without a proper Close frame
+  // as 1002 with whatever reason the peer sent, often none, and a relay whose
+  // reader trips on a half-open socket closes the same way. Terminal
+  // incompatibilities arrive as 4011 UNSUPPORTED_VERSION or as a local
+  // PROTOCOL_MISMATCH, so a 1002 here is a transport loss that reconnects.
+  final transportClosed = code == 1002;
   return ControlCloseClassification(
     serverShutdown: shutdown,
     heartbeatTimeout: heartbeat,
-    retryable: shutdown || heartbeat || const [1000, 1001, 1006, 1011, 1012, 1013].contains(code ?? 1006),
+    retryable:
+        shutdown || heartbeat || transportClosed || const [1000, 1001, 1006, 1011, 1012, 1013].contains(code ?? 1006),
     replaced: code == 4003,
   );
 }
